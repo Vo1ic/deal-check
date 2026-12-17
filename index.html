@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Картка угоди — чи вигідна ця пропозиція?</title>
+<meta name="description" content="Безкоштовний калькулятор: перевір фіксовану пропозицію клієнта після податків, правок, витрат і ризику невиплати. Три числа: реальна ставка, мінімальна ціна, запас годин.">
+<style>
+  :root { --bg:#0D0D0D; --panel:#151515; --line:#2B2B2B; --red:#C7502A; --gold:#E0B84A; --grey:#9AA0A6; --fg:#E6E3DD; --ok:#6FA86F; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; line-height:1.55; }
+  .wrap { max-width:920px; margin:0 auto; padding:28px 16px 70px; }
+  h1 { font-size:1.45rem; letter-spacing:.04em; text-transform:uppercase; margin:0 0 4px; }
+  .sub { color:var(--grey); font-size:.8rem; margin-bottom:18px; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+  @media (max-width:720px){ .grid { grid-template-columns:1fr; } }
+  section { border:1px solid var(--line); background:var(--panel); padding:16px; }
+  h2 { font-size:.78rem; letter-spacing:.14em; color:var(--gold); text-transform:uppercase; margin:0 0 10px; }
+  label { display:block; font-size:.72rem; color:var(--grey); margin:10px 0 3px; letter-spacing:.04em; }
+  input { width:100%; background:#0F0F0F; color:var(--fg); border:1px solid var(--line); padding:9px 10px; font:inherit; font-size:.92rem; }
+  input:focus { outline:1px solid var(--gold); border-color:var(--gold); }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  button { margin-top:16px; width:100%; background:var(--red); color:#fff; border:0; padding:12px; font:inherit; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
+  button:hover { filter:brightness(1.1); }
+  .verdict { border:1px solid var(--line); border-left:6px solid var(--grey); background:#111; padding:16px; margin-top:14px; }
+  .verdict.go { border-left-color:var(--ok); }
+  .verdict.no { border-left-color:var(--red); }
+  .verdict .big { font-size:1.6rem; letter-spacing:.02em; }
+  .verdict.go .big { color:var(--ok); }
+  .verdict.no .big { color:var(--red); }
+  .verdict .hint { color:var(--grey); font-size:.82rem; margin-top:4px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr)); gap:10px; margin-top:14px; }
+  .kpi { border:1px solid var(--line); background:var(--panel); padding:12px; }
+  .kpi .k { color:var(--grey); font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; }
+  .kpi .v { font-size:1.15rem; color:var(--gold); margin-top:4px; }
+  .kpi .v.neg { color:var(--red); }
+  .kpi .n { color:var(--grey); font-size:.7rem; margin-top:3px; }
+  .copy { margin-top:14px; background:#1B1B1B; border:1px solid var(--line); color:var(--fg); padding:10px; width:100%; cursor:pointer; font:inherit; text-transform:none; letter-spacing:0; }
+  .err { color:var(--red); font-size:.82rem; margin-top:10px; min-height:1.2em; }
+  details { margin-top:16px; border-top:1px solid var(--line); padding-top:12px; }
+  summary { cursor:pointer; color:var(--grey); font-size:.8rem; }
+  .expl { color:var(--grey); font-size:.8rem; }
+  .expl code { color:var(--gold); }
+  footer { color:var(--grey); font-size:.7rem; text-align:center; margin-top:28px; border-top:1px solid var(--line); padding-top:12px; }
+  .brand { color:var(--red); font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Скат · картка угоди</div>
+  <h1>Чи вигідна ця пропозиція?</h1>
+  <div class="sub">Введи цифри фіксованої пропозиції — отримай три числа: реальну ставку, мінімальну ціну й запас годин. Усе рахується у браузері, нічого не надсилається.</div>
+
+  <div class="grid">
+    <section>
+      <h2>Пропозиція клієнта</h2>
+      <label>Сума фіксованої пропозиції, грн</label>
+      <input id="offer" type="number" min="0" step="100" value="25000">
+      <label>Оцінка годин роботи (без правок)</label>
+      <input id="hours" type="number" min="0" step="0.5" value="40">
+      <div class="row">
+        <div>
+          <label>Раундів правок</label>
+          <input id="rounds" type="number" min="0" step="1" value="2">
+        </div>
+        <div>
+          <label>Годин на раунд</label>
+          <input id="hoursPerRound" type="number" min="0" step="0.5" value="3">
+        </div>
+      </div>
+      <label>Витрати на угоду (підрядники, ліцензії, доставка), грн</label>
+      <input id="expenses" type="number" min="0" step="100" value="0">
+    </section>
+    <section>
+      <h2>Твої цифри</h2>
+      <label>Цільова ставка, грн/год (на руки)</label>
+      <input id="target" type="number" min="1" step="50" value="600">
+      <label>Податки та збори, %</label>
+      <input id="tax" type="number" min="0" max="99" step="0.5" value="6">
+      <label>Ризик невиплати/затримки, %</label>
+      <input id="risk" type="number" min="0" max="99" step="1" value="10">
+      <button id="go" type="button">Порахувати картку</button>
+      <div class="err" id="err"></div>
+    </section>
+  </div>
+
+  <div class="verdict" id="verdict">
+    <div class="big" id="big">Введи цифри</div>
+    <div class="hint" id="hint">Результат з'явиться тут.</div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <button class="copy" id="copy" type="button" style="display:none">Скопіювати картку текстом</button>
+
+  <details>
+    <summary>Як вважається і чому це не просто ставка × години</summary>
+    <div class="expl">
+      <p>Оплачувані години = години роботи + раунди правок × години на раунд. Правки — найчастіша причина, чому фікс ціна виявляється нижчою за ставку, тому вони окремий рядок.</p>
+      <p>Чистий результат = сума × (1 − податки) × (1 − ризик невиплати) − витрати. Ризик — це не «на всяк випадок»: це конкретна частка пропозицій, за якими гроші не приходять або приходять пізніше.</p>
+      <p>Реальна ставка = чистий результат ÷ оплачувані години. Мінімальна ціна = (цільова ставка × години + витрати) ÷ ((1 − податки) × (1 − ризик)). Запас годин = скільки годин можна витратити на цю суму, поки ставка не впаде нижче цільової.</p>
+      <p>Це не фінансова чи юридична порада. Цифри твої — і відповідальність за них теж твоя.</p>
+    </div>
+  </details>
+  <footer>Скат · @skat_deal · безкоштовно, без реєстрації, без збору даних</footer>
+</div>
+<script src="calc.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n) { return new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 0 }).format(Math.round(n)); };
+  var lastCard = "";
+
+  function read() {
+    return {
+      offer: $("offer").value, hours: $("hours").value,
+      rounds: $("rounds").value, hoursPerRound: $("hoursPerRound").value,
+      expenses: $("expenses").value, target: $("target").value,
+      tax: $("tax").value, risk: $("risk").value
+    };
+  }
+
+  function render() {
+    var err = $("err"); err.textContent = "";
+    var r;
+    try { r = DealCheck.evaluate(read()); }
+    catch (e) { err.textContent = e.message; return; }
+
+    var v = $("verdict"), big = $("big"), hint = $("hint"), kpis = $("kpis");
+    v.className = "verdict " + (r.verdict === "go" ? "go" : r.verdict === "no" ? "no" : "");
+    if (r.verdict === "unknown") {
+      big.textContent = "Немає годин";
+      hint.textContent = "Вкажи години роботи, щоб порахувати ставку.";
+      kpis.innerHTML = "";
+      return;
+    }
+    if (r.verdict === "go") {
+      big.textContent = "Вигідно: " + fmt(r.effectiveHourly) + " грн/год";
+      hint.textContent = "Вище цільової на " + fmt(r.gap) + " грн/год. Запас — " + Math.floor(r.breakEvenHours) + " год.";
+    } else {
+      big.textContent = "Не вигідно: " + fmt(r.effectiveHourly) + " грн/год";
+      hint.textContent = "Нижче цільової на " + fmt(-r.gap) + " грн/год. Проси щонайменше " + fmt(r.requiredOffer) + " грн.";
+    }
+
+    var cells = [
+      ["Реальна ставка", fmt(r.effectiveHourly) + " грн/год", "на руки за оплачувані години", r.verdict !== "go"],
+      ["Мінімальна ціна", fmt(r.requiredOffer) + " грн", "щоб вийти на цільову ставку", false],
+      ["Оплачувані години", String(+r.totalHours.toFixed(1)), "робота + правки", false],
+      ["Чистий результат", fmt(r.net) + " грн", "після податків, ризику, витрат", r.net < 0],
+      ["Податки й збори", fmt(r.taxCost) + " грн", "за цієї ставки", false],
+      ["Ціна ризику", fmt(r.riskCost) + " грн", "невиплата/затримка", false]
+    ];
+    kpis.innerHTML = cells.map(function (c) {
+      return '<div class="kpi"><div class="k">' + c[0] + '</div><div class="v' + (c[3] ? ' neg' : '') + '">' + c[1] + '</div><div class="n">' + c[2] + '</div></div>';
+    }).join("");
+
+    lastCard = "Картка угоди (Скат)\nПропозиція: " + fmt(+$("offer").value) + " грн, години: " + r.totalHours.toFixed(1) +
+      "\nРеальна ставка: " + fmt(r.effectiveHourly) + " грн/год при цільовій " + fmt(+$("target").value) +
+      "\nМінімальна ціна: " + fmt(r.requiredOffer) + " грн\nВердикт: " + (r.verdict === "go" ? "ВИГІДНО" : "НЕ ВИГІДНО");
+    $("copy").style.display = "block";
+  }
+
+  $("go").addEventListener("click", render);
+  $("copy").addEventListener("click", function () {
+    if (!lastCard) return;
+    navigator.clipboard.writeText(lastCard).then(function () {
+      $("copy").textContent = "Скопійовано";
+      setTimeout(function () { $("copy").textContent = "Скопіювати картку текстом"; }, 1500);
+    });
+  });
+  document.querySelectorAll("input").forEach(function (el) { el.addEventListener("input", render); });
+  render();
+})();
+</script>
+</body>
+</html>
