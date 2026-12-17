@@ -92,6 +92,11 @@
   <div class="kpis" id="kpis"></div>
 
   <button class="copy" id="copy" type="button" style="display:none">Скопіювати картку текстом</button>
+  <div id="msgWrap" style="display:none; margin-top:14px">
+    <h2 style="margin-bottom:8px">Відповідь клієнту — скопіюй і надішли</h2>
+    <div id="msg" style="white-space:pre-wrap; border:1px solid var(--line); background:#111; padding:14px; font-size:.86rem"></div>
+    <button class="copy" id="copyMsg" type="button">Скопіювати відповідь клієнту</button>
+  </div>
 
   <details>
     <summary>Як вважається і чому це не просто ставка × години</summary>
@@ -159,6 +164,15 @@
       "\nРеальна ставка: " + fmt(r.effectiveHourly) + " грн/год при цільовій " + fmt(+$("target").value) +
       "\nМінімальна ціна: " + fmt(r.requiredOffer) + " грн\nВердикт: " + (r.verdict === "go" ? "ВИГІДНО" : "НЕ ВИГІДНО");
     $("copy").style.display = "block";
+    var offerN = +$("offer").value, roundN = +$("rounds").value || 0;
+    var msg;
+    if (r.verdict === "go") {
+      msg = "Дякую за пропозицію, беру. Фіксую умови: " + fmt(offerN) + " грн за " + r.totalHours.toFixed(1) + " год роботи, включно з " + roundN + " раундами правок. Додаткові правки — окремою оплатою за домовленістю. Оплата: 50% авансом, 50% після здачі.";
+    } else {
+      msg = "Дякую за пропозицію. Щоб зробити якісно й у строк, моя ціна за цей обсяг — " + fmt(r.requiredOffer) + " грн: " + r.totalHours.toFixed(1) + " год роботи, включно з " + roundN + " раундами правок. Додаткові правки — окремою оплатою за домовленістю. Оплата: 50% авансом, 50% після здачі. Якщо обсяг можна скоротити — скажи, що прибрати, і я перерахую.";
+    }
+    $("msg").textContent = msg;
+    $("msgWrap").style.display = "block";
   }
 
   $("go").addEventListener("click", render);
@@ -167,6 +181,14 @@
     navigator.clipboard.writeText(lastCard).then(function () {
       $("copy").textContent = "Скопійовано";
       setTimeout(function () { $("copy").textContent = "Скопіювати картку текстом"; }, 1500);
+    });
+  });
+  $("copyMsg").addEventListener("click", function () {
+    var txt = $("msg").textContent;
+    if (!txt) return;
+    navigator.clipboard.writeText(txt).then(function () {
+      $("copyMsg").textContent = "Скопійовано";
+      setTimeout(function () { $("copyMsg").textContent = "Скопіювати відповідь клієнту"; }, 1500);
     });
   });
   document.querySelectorAll("input").forEach(function (el) { el.addEventListener("input", render); });
